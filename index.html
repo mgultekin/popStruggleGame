@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PopStruggle: real-time multiplayer bubble arcade</title>
+<meta name="description" content="Fire your harpoon, split the bubbles, clear the arena. Real-time co-op and versus across any device, with power-ups, 8 stages and an arena editor. Play now in your browser.">
+<meta property="og:title" content="PopStruggle: the bubble arcade, now multiplayer">
+<meta property="og:description" content="Co-op and versus in real time, across any device. Play now in your browser. iOS &amp; Android coming soon.">
+<meta property="og:image" content="assets/img/og.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07090D">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090D;--panel:#0F131B;--panel2:#141A25;--line:rgba(255,255,255,.09);
+  --text:#F4F6FA;--muted:#AEB6C4;--dim:#8B95A7;
+  --amber:#F59E0B;--amber-soft:#FDE68A;--red:#E5484D;--blue:#3B82F6;--green:#10B981;--violet:#A855F7;
+  --display:'Bricolage Grotesque',system-ui,sans-serif;--sans:'Plus Jakarta Sans',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+  --max:1200px;--r:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+img,video{display:block;max-width:100%;height:auto}
+a{color:var(--amber-soft)}a:hover{color:#fff}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+.eyebrow{font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.035em;line-height:1;margin:0}
+h2{font-size:clamp(38px,5.4vw,64px);font-weight:800}
+h3{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.lede{color:var(--muted);font-size:19px;max-width:620px;margin:18px 0 0}
+section{padding:110px 0}
+.sec-head{margin-bottom:48px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:rgba(7,9,13,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.04em}
+.brand img{width:34px;height:34px}
+.nav ul{display:flex;gap:26px;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);text-decoration:none;font-size:15px;font-weight:600}
+.nav ul a:hover{color:var(--text)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;font-weight:700;font-size:16px;text-decoration:none;transition:transform .15s ease,background .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:#F7F8FA;color:#07090D}.btn-primary:hover{background:#fff;color:#07090D}
+.btn-ghost{border:1px solid rgba(255,255,255,.22);color:var(--text)}.btn-ghost:hover{background:rgba(255,255,255,.06);color:#fff}
+.btn svg{width:18px;height:18px}
+@media (max-width:860px){.nav ul{display:none}}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding:90px 0 110px;min-height:calc(100vh - 68px);display:flex;align-items:center}
+.hero-bg{position:absolute;inset:0;background:url(assets/img/hero-bg.jpg) 62% 55%/cover no-repeat;opacity:.75}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 0%,rgba(7,9,13,.82) 42%,rgba(7,9,13,.2) 75%,rgba(7,9,13,.5) 100%),linear-gradient(180deg,rgba(7,9,13,0) 70%,var(--bg) 100%)}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:center;width:100%}
+.hero h1{font-size:clamp(64px,10vw,140px);font-weight:800;letter-spacing:-.055em;line-height:.88;margin:22px 0 0}
+.hero .tag{font-family:var(--display);font-weight:700;font-size:clamp(24px,2.6vw,34px);letter-spacing:-.03em;margin:22px 0 0;color:#E2E8F0}
+.hero .lede{margin-top:14px}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+.soon{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:26px;font-family:var(--mono);font-size:13px;color:var(--muted)}
+.store{display:inline-flex;flex-direction:column;line-height:1.2;border:1px solid rgba(255,255,255,.28);border-radius:12px;padding:8px 14px}
+.store small{font-size:10px;letter-spacing:.12em;color:var(--dim)}
+.store b{font-family:var(--sans);font-size:15px;color:var(--text)}
+.phone{justify-self:center;width:min(330px,100%);border-radius:44px;padding:12px;background:#151A24;border:1px solid #2C3342;box-shadow:0 50px 110px rgba(0,0,0,.7),inset 0 0 0 5px #0B0E14}
+.phone video{width:100%;aspect-ratio:9/16;height:auto;object-fit:cover;border-radius:34px;background:#000}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr}.phone{width:min(280px,80%)}}
+
+/* gameplay strip */
+.shot-wide{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 100px rgba(0,0,0,.6)}
+
+/* features */
+.grid{display:grid;gap:20px}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:900px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.g3,.g2,.g4{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:30px}
+.card p{color:var(--muted);margin:10px 0 0;font-size:16px}
+.dot{width:46px;height:46px;border-radius:50%;margin-bottom:22px;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.b-red{background:radial-gradient(circle at 31% 25%,rgba(255,255,255,.85) 0,rgba(255,255,255,0) 14%),radial-gradient(circle at 34% 28%,#FF9A9E 0,#E5484D 45%,#991B1B 100%)}
+.b-blue{background:radial-gradient(circle at 31% 25%,rgba(255,255,255,.85) 0,rgba(255,255,255,0) 14%),radial-gradient(circle at 34% 28%,#93C5FD 0,#3B82F6 45%,#1D4ED8 100%)}
+.b-amb{background:radial-gradient(circle at 31% 25%,rgba(255,255,255,.85) 0,rgba(255,255,255,0) 14%),radial-gradient(circle at 34% 28%,#FDE68A 0,#F59E0B 45%,#B45309 100%)}
+.b-green{background:radial-gradient(circle at 31% 25%,rgba(255,255,255,.85) 0,rgba(255,255,255,0) 14%),radial-gradient(circle at 34% 28%,#A7F3D0 0,#10B981 45%,#047857 100%)}
+.b-violet{background:radial-gradient(circle at 31% 25%,rgba(255,255,255,.85) 0,rgba(255,255,255,0) 14%),radial-gradient(circle at 34% 28%,#E9D5FF 0,#A855F7 45%,#6B21A8 100%)}
+.b-slate{background:radial-gradient(circle at 31% 25%,rgba(255,255,255,.7) 0,rgba(255,255,255,0) 14%),radial-gradient(circle at 34% 28%,#CBD5E1 0,#64748B 45%,#334155 100%)}
+
+/* power-ups */
+.pu{display:flex;gap:18px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.glyph{flex:none;width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;font-size:20px;color:#fff}
+.pu h3{font-size:20px}.pu p{margin:4px 0 0;color:var(--muted);font-size:15px}
+
+/* gallery */
+.gallery{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.gallery figure{margin:0;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+.gallery figure:nth-child(1),.gallery figure:nth-child(2){grid-column:span 3}
+.gallery figure:nth-child(n+3){grid-column:span 2}
+.gallery figcaption{padding:12px 16px;font-size:14px;color:var(--muted)}
+.gallery a{display:block}
+@media (max-width:760px){.gallery{grid-template-columns:1fr}.gallery figure{grid-column:auto!important}}
+
+/* arenas */
+.arena{position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:4/5;border:1px solid var(--line)}
+.arena img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.arena:hover img{transform:scale(1.05)}
+.arena::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,9,13,0) 50%,rgba(7,9,13,.92) 100%)}
+.arena div{position:absolute;left:20px;bottom:18px;z-index:2}
+.arena span{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--amber-soft)}
+.arena h3{font-size:26px;margin-top:4px}
+
+/* stages */
+.stages{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:700px){.stages{grid-template-columns:1fr}}
+.stages li{display:flex;align-items:center;gap:18px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 22px}
+.stages .n{font-family:var(--mono);color:var(--dim);font-weight:700;width:28px}
+.stages .nm{flex:1;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:-.02em}
+.stages .d{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:13px;color:#C9CFDA}
+.stages .d i{width:10px;height:10px;border-radius:50%;display:block}
+
+/* videos */
+.vids{display:flex;flex-wrap:wrap;justify-content:center;gap:40px}
+.vids .phone{width:300px}
+
+/* mobile */
+.mobile{background:linear-gradient(180deg,var(--panel) 0%,var(--bg) 100%);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.mobile .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+@media (max-width:900px){.mobile .wrap{grid-template-columns:1fr}}
+.landscape{border-radius:40px;padding:14px;background:#151A24;border:1px solid #2C3342;box-shadow:0 40px 90px rgba(0,0,0,.6),inset 0 0 0 5px #0B0E14}
+.landscape img{border-radius:28px;aspect-ratio:2/1;object-fit:cover;width:100%}
+
+/* press */
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.facts div{padding:18px 22px;border-bottom:1px solid var(--line);background:var(--panel)}
+.facts div:nth-child(odd){border-right:1px solid var(--line)}
+.facts dt{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+.facts dd{margin:4px 0 0;font-weight:600}
+.dl{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.press .wrap>.grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:start}
+@media (max-width:900px){.press .wrap>.grid{grid-template-columns:1fr}.facts{grid-template-columns:1fr}.facts div:nth-child(odd){border-right:0}}
+.press p{color:var(--muted)}
+
+/* final cta */
+.final{text-align:center;padding:130px 0}
+.final h2{font-size:clamp(48px,8vw,104px)}
+.final .cta{justify-content:center}
+
+footer{border-top:1px solid var(--line);padding:36px 0;color:var(--dim);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center}
+footer a{color:var(--muted);text-decoration:none}footer a:hover{color:#fff}
+footer nav{display:flex;gap:22px}
+
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:6px}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="PopStruggle home"><img src="assets/img/logo.svg" alt="">PopStruggle</a>
+    <ul>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#screenshots">Screenshots</a></li>
+      <li><a href="#arenas">Arenas</a></li>
+      <li><a href="#videos">Videos</a></li>
+      <li><a href="#press">Press kit</a></li>
+    </ul>
+    <a class="btn btn-primary" href="https://popstruggle.ai.studio/">Play now</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Real-time multiplayer bubble arcade</div>
+      <h1>Pop<br>Struggle</h1>
+      <p class="tag">Pop it. Split it. Survive it.</p>
+      <p class="lede">Fire your harpoon, split every bubble, and clear the arena before it clears you. Team up in co-op or go head to head in versus, live, on any device.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://popstruggle.ai.studio/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play now in your browser</a>
+        <a class="btn btn-ghost" href="#videos">Watch gameplay</a>
+      </div>
+      <div class="soon">
+        <span>Coming soon to</span>
+        <span class="store"><small>COMING SOON</small><b>App Store</b></span>
+        <span class="store"><small>COMING SOON</small><b>Google Play</b></span>
+      </div>
+    </div>
+    <div class="phone">
+      <video src="assets/video/combo.mp4" poster="assets/img/poster-combo.jpg" autoplay muted loop playsinline aria-label="PopStruggle gameplay: building an 8x combo"></video>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:20px">
+  <div class="wrap reveal">
+    <div class="shot-wide"><img src="assets/img/screenshot-2.jpg" alt="Two players firing harpoons at red and blue bubbles in the Clocktower Courtyard arena" width="1920" height="1080" loading="lazy" decoding="async"></div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Why you'll keep coming back</div>
+      <h2 style="margin-top:14px">Simple to learn.<br>Hard to put down.</h2>
+      <p class="lede">The arcade classic you remember, rebuilt for playing together.</p>
+    </div>
+    <div class="grid g3">
+      <article class="card reveal"><div class="dot b-red"></div><h3>Every hit splits</h3><p>Pop a bubble and it breaks into two smaller ones. Clear them all before the clock runs out.</p></article>
+      <article class="card reveal"><div class="dot b-green"></div><h3>Real-time co-op</h3><p>Share a screen or play online with a friend. Cover each other and chain combos together.</p></article>
+      <article class="card reveal"><div class="dot b-blue"></div><h3>Live versus</h3><p>Same arena, same bubbles, one winner. Real-time matchmaking, phone against laptop.</p></article>
+      <article class="card reveal"><div class="dot b-amb"></div><h3>Six power-ups</h3><p>Double harpoons, sticky anchors, time freezes, shields and more, each a different way to turn a round.</p></article>
+      <article class="card reveal"><div class="dot b-violet"></div><h3>Arena Workshop</h3><p>Place bubbles, bricks and ladders, playtest instantly and publish your arena to the community.</p></article>
+      <article class="card reveal"><div class="dot b-slate"></div><h3>Plays anywhere</h3><p>Runs in your browser on desktop, tablet and phone. Native iOS and Android apps are on the way.</p></article>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Power-ups</div>
+      <h2 style="margin-top:14px">Grab them. Use them well.</h2>
+    </div>
+    <div class="grid g3">
+      <div class="pu reveal"><div class="glyph" style="background:#2563EB">II</div><div><h3>Double Harpoon</h3><p>Two harpoons on screen at once for 12 seconds.</p></div></div>
+      <div class="pu reveal"><div class="glyph" style="background:#D97706">T</div><div><h3>Sticky Anchor</h3><p>Harpoons stick to the ceiling for 12 seconds.</p></div></div>
+      <div class="pu reveal"><div class="glyph" style="background:#0284C7">*</div><div><h3>Time Freeze</h3><p>Every bubble stops dead for 4.5 seconds.</p></div></div>
+      <div class="pu reveal"><div class="glyph" style="background:#059669">O</div><div><h3>Shield</h3><p>Takes one hit for you.</p></div></div>
+      <div class="pu reveal"><div class="glyph" style="background:#7C3AED">&gt;&gt;</div><div><h3>Speed Surge</h3><p>Move faster for 10 seconds.</p></div></div>
+      <div class="pu reveal"><div class="glyph" style="background:#DC2626">+1</div><div><h3>Extra Life</h3><p>One more chance.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="screenshots" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Screenshots</div>
+      <h2 style="margin-top:14px">See it in action.</h2>
+    </div>
+    <div class="gallery reveal">
+      <figure><a href="assets/img/screenshot-3.jpg"><img src="assets/img/screenshot-3.jpg" alt="A bubble splitting at a 2x combo as power-ups drop" loading="lazy" decoding="async" width="1920" height="1080"></a><figcaption>Split, combo, power-up drop</figcaption></figure>
+      <figure><a href="assets/img/screenshot-4.jpg"><img src="assets/img/screenshot-4.jpg" alt="Co-op round with Time Freeze active and a shield on Player 2" loading="lazy" decoding="async" width="1920" height="1080"></a><figcaption>Time Freeze in co-op</figcaption></figure>
+      <figure><a href="assets/img/screenshot-1.jpg"><img src="assets/img/screenshot-1.jpg" alt="PopStruggle title screen" loading="lazy" decoding="async" width="1920" height="1080"></a><figcaption>Title screen</figcaption></figure>
+      <figure><a href="assets/img/screenshot-2.jpg"><img src="assets/img/screenshot-2.jpg" alt="Two players firing harpoons" loading="lazy" decoding="async" width="1920" height="1080"></a><figcaption>Two harpoons, one arena</figcaption></figure>
+      <figure><a href="assets/img/screenshot-5.jpg"><img src="assets/img/screenshot-5.jpg" alt="Arena Workshop editor with tools and environment picker" loading="lazy" decoding="async" width="1920" height="1080"></a><figcaption>Arena Workshop</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="arenas" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Arenas</div>
+      <h2 style="margin-top:14px">Four arenas.<br>Pick your battleground.</h2>
+    </div>
+    <div class="grid g4">
+      <div class="arena reveal"><img src="assets/img/arena-citadel.jpg" alt="Basalt Citadel: a dark stone hall open to misty mountains" loading="lazy" decoding="async"><div><span>ARENA 01</span><h3>Basalt Citadel</h3></div></div>
+      <div class="arena reveal"><img src="assets/img/arena-foundry.jpg" alt="Bronze Gallery: a warm hall lined with arcade cabinets" loading="lazy" decoding="async"><div><span>ARENA 02</span><h3>Bronze Gallery</h3></div></div>
+      <div class="arena reveal"><img src="assets/img/arena-observatory.jpg" alt="Oculus Dome: a round dome with a crescent moon above" loading="lazy" decoding="async"><div><span>ARENA 03</span><h3>Oculus Dome</h3></div></div>
+      <div class="arena reveal"><img src="assets/img/arena-sanctuary.jpg" alt="Moonlit Pavilion: a night pavilion over still water" loading="lazy" decoding="async"><div><span>ARENA 04</span><h3>Moonlit Pavilion</h3></div></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Campaign</div>
+      <h2 style="margin-top:14px">8 stages. Casual to chaos.</h2>
+    </div>
+    <ol class="stages reveal">
+      <li><span class="n">01</span><span class="nm">Clocktower Courtyard</span><span class="d"><i style="background:#10B981"></i>Casual</span></li>
+      <li><span class="n">02</span><span class="nm">The Twin Arches</span><span class="d"><i style="background:#10B981"></i>Casual</span></li>
+      <li><span class="n">03</span><span class="nm">Celestial Split</span><span class="d"><i style="background:#3B82F6"></i>Standard</span></li>
+      <li><span class="n">04</span><span class="nm">Overgrown Vault</span><span class="d"><i style="background:#3B82F6"></i>Standard</span></li>
+      <li><span class="n">05</span><span class="nm">Pendulum Gauntlet</span><span class="d"><i style="background:#F59E0B"></i>Intense</span></li>
+      <li><span class="n">06</span><span class="nm">Brass Crucible</span><span class="d"><i style="background:#F59E0B"></i>Intense</span></li>
+      <li><span class="n">07</span><span class="nm">Starfall Chamber</span><span class="d"><i style="background:#E5484D"></i>Chaos</span></li>
+      <li><span class="n">08</span><span class="nm">Sanctuary Finale</span><span class="d"><i style="background:#E5484D"></i>Chaos</span></li>
+    </ol>
+  </div>
+</section>
+
+<section id="videos" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal" style="text-align:center">
+      <div class="eyebrow">Gameplay</div>
+      <h2 style="margin-top:14px">Watch a round.</h2>
+    </div>
+    <div class="vids">
+      <div class="phone reveal"><video src="assets/video/combo.mp4" poster="assets/img/poster-combo.jpg" controls muted playsinline preload="none" aria-label="Combo challenge gameplay video"></video></div>
+      <div class="phone reveal"><video src="assets/video/coop.mp4" poster="assets/img/poster-coop.jpg" controls muted playsinline preload="none" aria-label="Co-op gameplay video"></video></div>
+    </div>
+  </div>
+</section>
+
+<section class="mobile" id="mobile">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">iOS &amp; Android</div>
+      <h2 style="margin-top:14px">Coming soon<br>to your pocket.</h2>
+      <p class="lede">PopStruggle is heading to the App Store and Google Play. Same arenas, same live matches. Until then, it plays great in your phone's browser.</p>
+      <div class="soon" style="margin-top:28px">
+        <span class="store"><small>COMING SOON</small><b>App Store</b></span>
+        <span class="store"><small>COMING SOON</small><b>Google Play</b></span>
+      </div>
+    </div>
+    <div class="landscape reveal"><img src="assets/img/screenshot-3.jpg" alt="PopStruggle gameplay on a phone held sideways" loading="lazy" decoding="async"></div>
+  </div>
+</section>
+
+<section class="press" id="press">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Press kit</div>
+      <h2 style="margin-top:14px">Writing about PopStruggle?</h2>
+    </div>
+    <div class="grid">
+      <div class="reveal">
+        <dl class="facts">
+          <div><dt>Title</dt><dd>PopStruggle</dd></div>
+          <div><dt>Genre</dt><dd>Multiplayer arcade</dd></div>
+          <div><dt>Developer</dt><dd>Mustafa Gültekin</dd></div>
+          <div><dt>Based in</dt><dd>Pavia, Italy</dd></div>
+          <div><dt>Platforms</dt><dd>Web (desktop &amp; mobile browsers)</dd></div>
+          <div><dt>Coming soon</dt><dd>iOS &amp; Android</dd></div>
+          <div><dt>Modes</dt><dd>Solo, local 2P, online co-op &amp; versus</dd></div>
+          <div><dt>Website</dt><dd><a href="https://popstruggle.ai.studio/">popstruggle.ai.studio</a></dd></div>
+        </dl>
+      </div>
+      <div class="reveal">
+        <h3>About the game</h3>
+        <p>PopStruggle is a real-time multiplayer take on the classic bubble-splitting arcade. Players fire a vertical harpoon to pop bouncing spheres, each of which splits into two smaller ones, and race to clear the arena before time runs out. It features online co-op and versus, local two-player, six power-ups, eight stages across four handcrafted arenas, and an Arena Workshop for building and publishing custom levels.</p>
+        <div class="dl">
+          <a class="btn btn-primary" href="presskit/PopStruggle-presskit.zip" download>Download press kit (.zip)</a>
+          <a class="btn btn-ghost" href="assets/img/keyart.jpg" download>Key art</a>
+          <a class="btn btn-ghost" href="assets/img/logo.svg" download>Logo (SVG)</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap reveal">
+    <div class="eyebrow">Ready?</div>
+    <h2 style="margin-top:16px">Your move.</h2>
+    <p class="lede" style="margin:18px auto 0">No download needed. Open it, grab a friend, start popping.</p>
+    <div class="cta"><a class="btn btn-primary" href="https://popstruggle.ai.studio/">Play PopStruggle now</a></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="brand" style="font-size:18px"><img src="assets/img/logo.svg" alt="" style="width:26px;height:26px">PopStruggle</div>
+    <nav aria-label="Footer"><a href="https://popstruggle.ai.studio/">Play</a><a href="#press">Press kit</a><a href="#screenshots">Screenshots</a></nav>
+    <div>© 2026 Mustafa Gültekin</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var els=document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return;}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{rootMargin:'0px 0px -8% 0px'});
+  els.forEach(function(e){io.observe(e)});
+})();
+</script>
+</body>
+</html>
